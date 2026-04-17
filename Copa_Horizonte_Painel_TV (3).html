@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Copa Horizonte — AgrocapiXaba</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde-esc:  #0D2010;
+    --verde-card: #1A4D25;
+    --verde-med:  #245E2F;
+    --verde-lt:   #8EBB41;
+    --ouro:       #C9941A;
+    --ouro2:      #D4A017;
+    --ouro3:      #F0C060;
+    --branco:     #F0F4EC;
+    --cinza:      #6B8C6B;
+    --sr-cor:     #2EB88A;
+    --jr-cor:     #5B9FE0;
+    --vermelho:   #CC3333;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--verde-esc); font-family: 'Barlow', sans-serif; color: var(--branco); min-height: 100vh; overflow-x: hidden; }
+
+  #tela-painel { display: flex; flex-direction: column; min-height: 100vh; }
+  .barra-topo { height: 5px; background: var(--ouro2); width: 100%; }
+
+  .header { display: flex; align-items: flex-start; justify-content: space-between; padding: 18px 32px 12px; background: var(--verde-esc); border-bottom: 1px solid rgba(201,148,26,0.25); }
+  .header-left { flex: 1; }
+  .header-eyebrow { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 3px; color: var(--ouro); text-transform: uppercase; margin-bottom: 4px; }
+  .header-title { font-family: 'Barlow Condensed', sans-serif; font-size: 42px; font-weight: 800; color: var(--branco); line-height: 1; }
+  .header-sub { font-size: 12px; color: var(--verde-lt); font-style: italic; margin-top: 4px; }
+  .header-data { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .data-badge { background: var(--verde-card); border: 1px solid var(--ouro); color: var(--ouro3); font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 600; padding: 5px 14px; letter-spacing: 1px; }
+  .btn-gerir { background: var(--ouro); color: var(--verde-esc); border: none; padding: 7px 18px; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1px; cursor: pointer; text-transform: uppercase; }
+  .btn-gerir:hover { background: var(--ouro3); }
+
+  .main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 20px 14px; }
+
+  .bloco-times { grid-column: 1 / -1; }
+  .bloco-titulo { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 2px; color: var(--ouro); text-transform: uppercase; margin-bottom: 8px; }
+  .times-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .time-card { background: var(--verde-card); border: 1px solid rgba(201,148,26,0.2); padding: 14px 16px; position: relative; }
+  .time-card.lider { border: 1.5px solid var(--ouro2); }
+  .lider-tag { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: var(--ouro2); color: var(--verde-esc); font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; padding: 2px 12px; text-transform: uppercase; }
+  .time-rank { font-size: 18px; margin-bottom: 3px; }
+  .time-nome { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 1px; color: var(--ouro); text-transform: uppercase; margin-bottom: 6px; }
+  .time-pts { font-family: 'Barlow Condensed', sans-serif; font-size: 38px; font-weight: 800; color: var(--branco); line-height: 1; }
+  .time-card.lider .time-pts { color: var(--ouro3); }
+  .time-label { font-size: 11px; color: var(--cinza); margin-top: 3px; }
+
+  .bloco-artilheiro { grid-column: 1 / -1; background: var(--verde-card); border: 1px solid var(--ouro); padding: 12px 18px; display: flex; align-items: center; gap: 16px; }
+  .art-icone { font-size: 26px; flex-shrink: 0; }
+  .art-info { flex: 1; }
+  .art-label { font-size: 10px; font-weight: 600; letter-spacing: 2px; color: var(--ouro); text-transform: uppercase; }
+  .art-nome { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; color: var(--branco); margin-top: 1px; }
+  .art-sub { font-size: 12px; color: var(--cinza); margin-top: 1px; }
+  .art-pts { font-family: 'Barlow Condensed', sans-serif; font-size: 40px; font-weight: 800; color: var(--ouro3); white-space: nowrap; }
+
+  .bloco-sr { background: var(--verde-card); border: 1px solid var(--sr-cor); overflow: hidden; }
+  .bloco-jr { background: var(--verde-card); border: 1px solid var(--jr-cor); overflow: hidden; }
+  .cat-header { padding: 9px 14px; display: flex; align-items: center; justify-content: space-between; }
+  .bloco-sr .cat-header { background: rgba(46,184,138,0.18); }
+  .bloco-jr .cat-header { background: rgba(91,159,224,0.18); }
+  .cat-titulo { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+  .bloco-sr .cat-titulo { color: var(--sr-cor); }
+  .bloco-jr .cat-titulo { color: var(--jr-cor); }
+  .cat-count { font-size: 11px; color: var(--cinza); }
+  .cat-row { display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .cat-row:last-child { border-bottom: none; }
+  .cat-row.top1 { background: rgba(201,148,26,0.08); }
+  .cat-pos { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700; min-width: 20px; text-align: center; }
+  .bloco-sr .cat-pos { color: var(--sr-cor); }
+  .bloco-jr .cat-pos { color: var(--jr-cor); }
+  .cat-row.top1 .cat-pos { color: var(--ouro3); }
+  .cat-nome { flex: 1; font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 600; color: var(--branco); }
+  .cat-row.top1 .cat-nome { color: var(--ouro3); }
+  .cat-unid { font-size: 11px; color: var(--cinza); }
+  .cat-pts { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; }
+  .bloco-sr .cat-pts { color: var(--sr-cor); }
+  .bloco-jr .cat-pts { color: var(--jr-cor); }
+  .cat-row.top1 .cat-pts { color: var(--ouro3); }
+
+  .rodape { text-align: center; font-size: 11px; color: var(--cinza); padding: 8px; border-top: 1px solid rgba(201,148,26,0.15); font-style: italic; }
+
+  #tela-gerir { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 100; overflow-y: auto; padding: 30px 20px; }
+  .gerir-box { background: var(--verde-esc); border: 1px solid var(--ouro); max-width: 700px; margin: 0 auto; padding: 28px; }
+  .gerir-titulo { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; color: var(--ouro3); margin-bottom: 4px; }
+  .gerir-sub { font-size: 12px; color: var(--cinza); margin-bottom: 24px; }
+
+  .tabs { display: flex; gap: 4px; margin-bottom: 20px; }
+  .tab-btn { flex: 1; padding: 9px; background: var(--verde-card); border: 1px solid rgba(255,255,255,0.1); color: var(--cinza); font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 1px; cursor: pointer; text-transform: uppercase; }
+  .tab-btn.ativo { border-color: var(--ouro); color: var(--ouro3); }
+  .tab-content { display: none; }
+  .tab-content.ativo { display: block; }
+
+  .form-group { margin-bottom: 14px; }
+  .form-label { display: block; font-size: 11px; font-weight: 600; letter-spacing: 1px; color: var(--ouro); text-transform: uppercase; margin-bottom: 5px; }
+  .form-input, .form-select { width: 100%; background: var(--verde-card); border: 1px solid rgba(201,148,26,0.3); color: var(--branco); padding: 9px 12px; font-family: 'Barlow', sans-serif; font-size: 13px; }
+  .form-input:focus, .form-select:focus { outline: none; border-color: var(--ouro); }
+  .form-select option { background: var(--verde-esc); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .acels { display: flex; gap: 8px; margin-bottom: 14px; }
+  .acel-btn { flex: 1; padding: 9px; background: var(--verde-card); border: 1px solid rgba(255,255,255,0.1); color: var(--cinza); font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; text-align: center; }
+  .acel-btn.ativo { background: rgba(201,148,26,0.15); border-color: var(--ouro); color: var(--ouro3); }
+
+  .btn-confirmar { width: 100%; padding: 13px; background: var(--ouro2); color: var(--verde-esc); border: none; font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; margin-top: 8px; }
+  .btn-confirmar:hover { background: var(--ouro3); }
+  .btn-fechar { width: 100%; padding: 10px; background: transparent; color: var(--cinza); border: 1px solid rgba(255,255,255,0.1); font-family: 'Barlow', sans-serif; font-size: 13px; cursor: pointer; margin-top: 10px; }
+  .btn-fechar:hover { color: var(--branco); }
+  .feedback { text-align: center; font-size: 13px; min-height: 20px; color: var(--verde-lt); margin-top: 8px; }
+
+  .hist-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; background: var(--verde-card); border: 1px solid rgba(255,255,255,0.06); margin-bottom: 6px; }
+  .hist-nome { font-size: 13px; font-weight: 600; color: var(--branco); }
+  .hist-data { font-size: 11px; color: var(--cinza); margin-top: 1px; }
+  .hist-pts { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; color: var(--ouro3); }
+  .btn-del { background: transparent; border: none; color: var(--cinza); cursor: pointer; font-size: 14px; margin-left: 10px; }
+  .btn-del:hover { color: var(--vermelho); }
+  .zerado { text-align: center; padding: 20px; color: var(--cinza); font-size: 13px; font-style: italic; }
+
+  .secao-salvar { margin-top: 24px; padding-top: 20px; border-top: 1px solid rgba(201,148,26,0.3); }
+  .secao-salvar-titulo { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 1px; color: var(--ouro); text-transform: uppercase; margin-bottom: 8px; }
+  .secao-salvar-desc { font-size: 12px; color: var(--cinza); margin-bottom: 14px; line-height: 1.6; }
+  .btn-salvar { width: 100%; padding: 14px; background: var(--verde-card); color: var(--ouro3); border: 1.5px solid var(--ouro2); font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; }
+  .btn-salvar:hover { background: rgba(201,148,26,0.15); }
+</style>
+</head>
+<body>
+
+<div id="tela-painel">
+  <div class="barra-topo"></div>
+  <div class="header">
+    <div class="header-left">
+      <div class="header-eyebrow">AgrocapiXaba · Acompanhamento em tempo real</div>
+      <div class="header-title">PAINEL DIGITAL</div>
+      <div class="header-sub">Copa Horizonte — atualizado diariamente</div>
+    </div>
+    <div class="header-data">
+      <div class="data-badge" id="data-hoje">—</div>
+      <button class="btn-gerir" onclick="abrirGerir()">⚡ Lançar / Gerir</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="bloco-times">
+      <div class="bloco-titulo">Supercopa por Times</div>
+      <div class="times-grid" id="times-grid"></div>
+    </div>
+    <div class="bloco-artilheiro" style="grid-column:1/-1">
+      <div class="art-icone">⚡</div>
+      <div class="art-info">
+        <div class="art-label">Artilheiro da Copa</div>
+        <div class="art-nome" id="art-nome">—</div>
+        <div class="art-sub" id="art-sub">—</div>
+      </div>
+      <div class="art-pts" id="art-pts">0 pts</div>
+    </div>
+    <div class="bloco-sr">
+      <div class="cat-header">
+        <span class="cat-titulo">Sênior</span>
+        <span class="cat-count" id="sr-count"></span>
+      </div>
+      <div id="sr-list"></div>
+    </div>
+    <div class="bloco-jr">
+      <div class="cat-header">
+        <span class="cat-titulo">Júnior</span>
+        <span class="cat-count" id="jr-count"></span>
+      </div>
+      <div id="jr-list"></div>
+    </div>
+  </div>
+  <div class="rodape">AgrocapiXaba · Copa Horizonte 2026 · Quem entrega, aparece.</div>
+</div>
+
+<div id="tela-gerir">
+  <div class="gerir-box">
+    <div class="gerir-titulo">Lançar / Gerenciar</div>
+    <div class="gerir-sub">Os dados ficam salvos no navegador e o painel atualiza automaticamente.</div>
+
+    <div class="tabs">
+      <button class="tab-btn ativo" onclick="mudarTab('lancar',this)">Lançar Pontos</button>
+      <button class="tab-btn" onclick="mudarTab('historico',this)">Histórico</button>
+      <button class="tab-btn" onclick="mudarTab('zerar',this)">Zerar</button>
+    </div>
+
+    <div class="tab-content ativo" id="tab-lancar">
+      <div class="form-group">
+        <label class="form-label">Vendedor</label>
+        <select class="form-select" id="sel-vendedor"></select>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Valor Vendido (R$)</label>
+          <input type="number" class="form-input" id="val-venda" placeholder="Ex: 4500" min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Data</label>
+          <input type="date" class="form-input" id="val-data">
+        </div>
+      </div>
+      <label class="form-label">Aceleradores</label>
+      <div class="acels">
+        <div class="acel-btn" id="btn-duplo" onclick="toggleAcel('duplo')">⚡ Dia Duplo — pontos ×2</div>
+        <div class="acel-btn" id="btn-desafio" onclick="toggleAcel('desafio')">🎯 Desafio — +1 a +3 pts</div>
+      </div>
+      <div class="form-group" id="desafio-wrap" style="display:none">
+        <label class="form-label">Pontos extras do desafio (1–3)</label>
+        <input type="number" class="form-input" id="desafio-pts" min="1" max="3" value="1">
+      </div>
+      <button class="btn-confirmar" onclick="lancar()">Confirmar lançamento</button>
+      <div class="feedback" id="feedback-lancar"></div>
+    </div>
+
+    <div class="tab-content" id="tab-historico">
+      <div id="hist-lista"></div>
+    </div>
+
+    <div class="tab-content" id="tab-zerar">
+      <div style="text-align:center;padding:20px 0">
+        <div style="font-size:15px;color:var(--branco);margin-bottom:10px;font-weight:600">Zerar todos os lançamentos</div>
+        <div style="font-size:12px;color:var(--cinza);margin-bottom:24px">Esta ação apaga todos os pontos. Use no início de uma nova fase.</div>
+        <button class="btn-confirmar" style="max-width:300px;margin:0 auto;display:block;background:var(--vermelho);color:var(--branco)" onclick="zerarTudo()">Zerar tudo</button>
+        <div class="feedback" id="feedback-zerar"></div>
+      </div>
+    </div>
+
+    <!-- SALVAR E ENVIAR -->
+    <div class="secao-salvar">
+      <div class="secao-salvar-titulo">⬇ Salvar e enviar pelo WhatsApp</div>
+      <div class="secao-salvar-desc">
+        Clique abaixo para baixar o arquivo com todos os pontos já gravados dentro dele.<br>
+        Envie esse novo arquivo pelo WhatsApp — quem receber abre no navegador e já vê o placar completo, sem precisar digitar nada.
+      </div>
+      <button class="btn-salvar" onclick="salvarArquivo()">⬇ Baixar arquivo com os dados</button>
+      <div class="feedback" id="feedback-salvar"></div>
+    </div>
+
+    <button class="btn-fechar" onclick="fecharGerir()">← Voltar ao painel</button>
+  </div>
+</div>
+
+<script>
+const TIMES_DEF = {
+  "Seringueiras":    [
+    {nome:"Diego",    cat:"sr"}, {nome:"Ronivaldo", cat:"jr"},
+    {nome:"Genelson", cat:"jr"}, {nome:"Patrick",   cat:"jr"},
+  ],
+  "Mirante da Serra":[
+    {nome:"Roger",    cat:"sr"}, {nome:"Guilherme", cat:"sr"},
+    {nome:"Gabriel",  cat:"jr"}, {nome:"Ruan",      cat:"jr"},
+  ],
+  "São Francisco":   [
+    {nome:"Junior",   cat:"sr"}, {nome:"Breno",     cat:"jr"},
+    {nome:"Edmilson", cat:"jr"}, {nome:"Willion",   cat:"jr"},
+    {nome:"André",    cat:"jr"},
+  ],
+};
+
+const TODOS = [];
+Object.entries(TIMES_DEF).forEach(([unidade, vends]) =>
+  vends.forEach(v => TODOS.push({
+    ...v, unidade,
+    id: v.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s/g,'_')
+  }))
+);
+
+const KEY = 'copa_horizonte_v1';
+
+// Este marcador é substituído ao salvar o arquivo — não remova
+/* __DADOS_INICIO__ */var DADOS_SALVOS = null;/* __DADOS_FIM__ */
+
+let lancamentos = (()=>{
+  try {
+    const local = localStorage.getItem(KEY);
+    if(local) return JSON.parse(local);
+    if(DADOS_SALVOS) return DADOS_SALVOS;
+    return [];
+  } catch(e){ return []; }
+})();
+
+const hoje = new Date().toISOString().split('T')[0];
+let acels = {duplo:false, desafio:false};
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(lancamentos)); }catch(e){} }
+function calcPts(v,d,e){ let b=Math.floor(v/1000); if(d)b*=2; return b+(e||0); }
+
+function ptsPorVendedor(){
+  const r={};
+  TODOS.forEach(v=>r[v.id]=0);
+  lancamentos.forEach(l=>{ if(r[l.vid]!==undefined) r[l.vid]+=l.pts; });
+  return r;
+}
+function ptsPorTime(){
+  const pv=ptsPorVendedor(), r={};
+  Object.keys(TIMES_DEF).forEach(t=>r[t]=0);
+  TODOS.forEach(v=>{ if(r[v.unidade]!==undefined) r[v.unidade]+=pv[v.id]; });
+  return r;
+}
+
+const MED=['🥇','🥈','🥉'];
+
+function renderPainel(){
+  const pv=ptsPorVendedor(), pt=ptsPorTime();
+  const d=new Date();
+  document.getElementById('data-hoje').textContent=
+    d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).toUpperCase();
+
+  const sorted=Object.entries(pt).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('times-grid').innerHTML=sorted.map(([nome,p],i)=>{
+    const isL=i===0, nv=TIMES_DEF[nome].length;
+    return `<div class="time-card${isL?' lider':''}" style="padding-top:${isL?'20':'14'}px">
+      ${isL?'<div class="lider-tag">Líder</div>':''}
+      <div class="time-rank">${MED[i]||''}</div>
+      <div class="time-nome">${nome}</div>
+      <div class="time-pts">${p}</div>
+      <div class="time-label">${nv} vendedores</div>
+    </div>`;
+  }).join('');
+
+  const art=TODOS.map(v=>({...v,pts:pv[v.id]})).sort((a,b)=>b.pts-a.pts)[0];
+  if(art&&art.pts>0){
+    document.getElementById('art-nome').textContent=art.nome;
+    document.getElementById('art-sub').textContent=art.unidade+' · '+(art.cat==='sr'?'Sênior':'Júnior');
+    document.getElementById('art-pts').textContent=art.pts+' pts';
+  } else {
+    document.getElementById('art-nome').textContent='Nenhum ponto ainda';
+    document.getElementById('art-sub').textContent='Lance o primeiro resultado';
+    document.getElementById('art-pts').textContent='0 pts';
+  }
+
+  const sr=TODOS.map(v=>({...v,pts:pv[v.id]})).filter(v=>v.cat==='sr').sort((a,b)=>b.pts-a.pts);
+  const jr=TODOS.map(v=>({...v,pts:pv[v.id]})).filter(v=>v.cat==='jr').sort((a,b)=>b.pts-a.pts);
+
+  function rows(lista){ return lista.map((v,i)=>`
+    <div class="cat-row${i===0?' top1':''}">
+      <div class="cat-pos">${i===0?'★':(i+1)}</div>
+      <div style="flex:1"><div class="cat-nome">${v.nome}</div><div class="cat-unid">${v.unidade}</div></div>
+      <div class="cat-pts">${v.pts}</div>
+    </div>`).join('');
+  }
+
+  document.getElementById('sr-list').innerHTML=rows(sr);
+  document.getElementById('jr-list').innerHTML=rows(jr);
+  document.getElementById('sr-count').textContent=sr.length+' participantes';
+  document.getElementById('jr-count').textContent=jr.length+' participantes';
+}
+
+function populaSelect(){
+  const sel=document.getElementById('sel-vendedor');
+  sel.innerHTML='<option value="">Selecione o vendedor...</option>';
+  Object.entries(TIMES_DEF).forEach(([unidade,vends])=>{
+    const grp=document.createElement('optgroup'); grp.label=unidade;
+    vends.forEach(v=>{
+      const o=document.createElement('option');
+      o.value=v.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s/g,'_');
+      o.textContent=v.nome+' ('+(v.cat==='sr'?'Sênior':'Júnior')+')';
+      grp.appendChild(o);
+    });
+    sel.appendChild(grp);
+  });
+  document.getElementById('val-data').value=hoje;
+}
+
+function toggleAcel(k){
+  acels[k]=!acels[k];
+  document.getElementById('btn-'+k).classList.toggle('ativo',acels[k]);
+  document.getElementById('desafio-wrap').style.display=acels.desafio?'block':'none';
+}
+
+function lancar(){
+  const vid=document.getElementById('sel-vendedor').value;
+  const valor=parseFloat(document.getElementById('val-venda').value||0);
+  const data=document.getElementById('val-data').value;
+  const extra=acels.desafio?Math.max(1,Math.min(3,parseInt(document.getElementById('desafio-pts').value||1))):0;
+  const fb=document.getElementById('feedback-lancar');
+  if(!vid){fb.style.color='#CC3333';fb.textContent='Selecione um vendedor.';return;}
+  if(!valor){fb.style.color='#CC3333';fb.textContent='Informe o valor vendido.';return;}
+  const pts=calcPts(valor,acels.duplo,extra);
+  lancamentos.push({vid,valor,pts,data,duplo:acels.duplo,desafio:acels.desafio,extra,ts:Date.now()});
+  save();
+  const v=TODOS.find(t=>t.id===vid);
+  fb.style.color='#8EBB41';
+  fb.textContent='✓ '+v?.nome+' — +'+pts+' pts'+(acels.duplo?' ×2':'')+' lançados!';
+  document.getElementById('val-venda').value='';
+  acels={duplo:false,desafio:false};
+  ['duplo','desafio'].forEach(k=>document.getElementById('btn-'+k).classList.remove('ativo'));
+  document.getElementById('desafio-wrap').style.display='none';
+  renderPainel();
+  setTimeout(()=>fb.textContent='',3500);
+}
+
+function renderHistorico(){
+  const rec=[...lancamentos].reverse().slice(0,40);
+  const m=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  if(!rec.length){document.getElementById('hist-lista').innerHTML='<div class="zerado">Nenhum lançamento ainda.</div>';return;}
+  document.getElementById('hist-lista').innerHTML=rec.map((l,i)=>{
+    const v=TODOS.find(t=>t.id===l.vid);
+    const d=new Date(l.data+'T12:00:00');
+    return '<div class="hist-item"><div><div class="hist-nome">'+
+      (v?.nome||l.vid)+(l.duplo?' ⚡':'')+(l.desafio?' 🎯':'')+
+      '</div><div class="hist-data">'+d.getDate()+' '+m[d.getMonth()]+' · '+(v?.unidade||'')+
+      '</div></div><div style="display:flex;align-items:center"><div class="hist-pts">+'+l.pts+' pts</div>'+
+      '<button class="btn-del" onclick="deletarLanc('+(lancamentos.length-1-i)+')">✕</button></div></div>';
+  }).join('');
+}
+
+function deletarLanc(idx){
+  if(!confirm('Remover este lançamento?'))return;
+  lancamentos.splice(idx,1); save(); renderPainel(); renderHistorico();
+}
+
+function zerarTudo(){
+  if(!confirm('Zerar TODOS os lançamentos?'))return;
+  lancamentos=[]; save(); renderPainel();
+  const fb=document.getElementById('feedback-zerar');
+  fb.textContent='✓ Zerado.'; fb.style.color='#8EBB41';
+  setTimeout(()=>fb.textContent='',3000);
+}
+
+function salvarArquivo(){
+  const fb=document.getElementById('feedback-salvar');
+  fb.textContent='Gerando arquivo...'; fb.style.color='var(--cinza)';
+  try {
+    const dados=JSON.stringify(lancamentos);
+    let html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+    // Substitui o marcador de dados pelo valor atual
+    html=html.replace(
+      /\/\* __DADOS_INICIO__ \*\/var DADOS_SALVOS = .*?;\/\* __DADOS_FIM__ \*\//,
+      '/* __DADOS_INICIO__ */var DADOS_SALVOS = '+dados+';/* __DADOS_FIM__ */'
+    );
+    const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    const d=new Date();
+    const dt=[d.getDate(),d.getMonth()+1,d.getFullYear()].map(n=>String(n).padStart(2,'0')).join('-');
+    a.download='Copa_Horizonte_'+dt+'.html';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(a.href),100);
+    fb.textContent='✓ Arquivo salvo! Envie pelo WhatsApp.'; fb.style.color='#8EBB41';
+    setTimeout(()=>fb.textContent='',5000);
+  } catch(e){
+    fb.textContent='Erro ao gerar arquivo. Tente novamente.'; fb.style.color='#CC3333';
+  }
+}
+
+function abrirGerir(){document.getElementById('tela-gerir').style.display='block'; renderHistorico();}
+function fecharGerir(){document.getElementById('tela-gerir').style.display='none';}
+function mudarTab(tab,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('ativo'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('ativo'));
+  btn.classList.add('ativo');
+  document.getElementById('tab-'+tab).classList.add('ativo');
+  if(tab==='historico')renderHistorico();
+}
+
+populaSelect();
+renderPainel();
+</script>
+</body>
+</html>
